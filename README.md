@@ -1,5 +1,11 @@
-# Personal Website.
+# Nicolas Näpflin — Personal Website
 
-Click [here](https://nicolasnaepflin.github.io/) to check it out!
+Live site: **[nicolasnaepflin.github.io](https://nicolasnaepflin.github.io/)**
 
-This template was copied and modified from [vinaysomawat](https://github.com/vinaysomawat). If you enjoy this project, please consider [supporting him](https://www.paypal.me/vinaysomawat) enabling him to continue developing and maintaining it.
+A lightweight, static personal portfolio hosted on GitHub Pages.
+
+## Credits & License
+
+The original layout was inspired by [vinaysomawat's portfolio template](https://github.com/vinaysomawat/vinaysomawat.github.io).
+
+Licensed under the [MIT License](LICENSE).
