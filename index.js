@@ -1,5 +1,6 @@
 import {
   bio,
+  toolbox,
   socialLinks,
   publications,
   workExperience,
@@ -70,6 +71,15 @@ function renderBio(items, containerId) {
   container.replaceChildren();
   for (const paragraph of items) {
     container.append(el("p", {}, paragraph));
+  }
+}
+
+function renderToolbox(items, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container || !items || items.length === 0) return;
+  container.append(el("span", { className: "toolbox-label" }, "Tools"));
+  for (const tool of items) {
+    container.append(el("span", { className: "toolbox-pill" }, tool));
   }
 }
 
@@ -236,8 +246,6 @@ function renderSocialIcons(items, location, containerId) {
     const img = el("img", {
       src: item.icon,
       alt: item.label,
-      width: 25,
-      height: 25,
     });
     container.append(
       createExternalLink(item.url, img, {
@@ -262,9 +270,53 @@ function renderFooterLinks(items, containerId) {
   }
 
   container.append(
-    el("p", { className: "footer-title" }, "Links"),
+    el("p", { className: "footer-copy" }, "© 2026 Nicolas Näpflin"),
     el("nav", { "aria-label": "External links" }, list)
   );
+}
+
+function initCopyEmail() {
+  const btn = document.getElementById("copy-email-btn");
+  if (!btn) return;
+  const label = btn.querySelector("span");
+  const email = ["naepflin.nicolas", "gmail.com"].join("@");
+  let timer = null;
+
+  const showCopied = () => {
+    btn.classList.add("copied");
+    if (label) label.textContent = "Copied!";
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      btn.classList.remove("copied");
+      if (label) label.textContent = "Copy email";
+    }, 2000);
+  };
+
+  btn.addEventListener("click", async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(email);
+        showCopied();
+        return;
+      }
+    } catch {
+      // Fallback below when Clipboard API is unavailable or denied.
+    }
+
+    const input = document.createElement("textarea");
+    input.value = email;
+    input.setAttribute("readonly", "");
+    input.style.position = "fixed";
+    input.style.opacity = "0";
+    document.body.append(input);
+    input.select();
+    try {
+      document.execCommand("copy");
+      showCopied();
+    } finally {
+      input.remove();
+    }
+  });
 }
 
 function initMobileMenu() {
@@ -356,6 +408,7 @@ function initScrollSpy() {
 }
 
 renderBio(bio, "bio");
+renderToolbox(toolbox, "toolbox");
 renderPublications(publications, "publications-list");
 renderTimeline(workExperience, "work-experience-list");
 renderTimeline(education, "education-list");
@@ -364,5 +417,6 @@ renderSocialIcons(socialLinks, "sidebar", "sidebar-social");
 renderSocialIcons(socialLinks, "contact", "contact-social");
 renderFooterLinks(socialLinks, "footer-links");
 
+initCopyEmail();
 initMobileMenu();
 initScrollSpy();

@@ -1,8 +1,10 @@
 export const bio = [
-  "Hello! I'm Nicolas Näpflin - a Bioinformatic researcher with experience in large-scale genomics and multi-omics data analysis projects. I am specialized in comparative genomics, NGS data processing and bioinformatic workflow management. I have experience in handling large datasets, collaborating with interdisciplinary teams and communicating results to scientific and non-specialist audiences.",
-  "Outside the lab, I enjoy playing volleyball, running and boardgames.",
+  "Hello! I'm Nicolas Näpflin — a Bioinformatician at ETH Zürich with a PhD in Systems Biology and experience in large-scale genomics and multi-omics data analysis. I specialize in comparative genomics, NGS data processing, and bioinformatics workflow management, collaborating with interdisciplinary teams and communicating results to scientific and non-specialist audiences.",
+  "Outside the lab, I enjoy playing volleyball, running, and boardgames.",
   "Thanks for visiting!",
 ];
+
+export const toolbox = ["Python", "R", "Snakemake", "Nextflow", "Bash", "Git"];
 
 export const socialLinks = [
   {
@@ -23,11 +25,11 @@ export const socialLinks = [
   },
   {
     id: "eth",
-    label: "ETH Zürich (Sunagawa Lab)",
-    footerLabel: "ETH Zürich (Sunagawa Lab)",
-    url: "https://micro.biol.ethz.ch/research/sunagawa.html",
+    label: "ETH Zürich",
+    footerLabel: "ETH Zürich",
+    url: "https://micro.biol.ethz.ch/research/sunagawa/people.html",
     icon: "images/eth-logo.png",
-    locations: ["contact"],
+    locations: ["sidebar", "contact", "footer"],
   },
   {
     id: "orcid",
@@ -47,17 +49,38 @@ export const socialLinks = [
   },
 ];
 
-// Preserved for optional future use; currently not rendered on the page.
-export const skills = [
-  { title: "Languages", skillName: "Python", color: "1", percentage: 95 },
-  { title: "Languages", skillName: "R", color: "1", percentage: 85 },
-  { title: "WorkflowManagement", skillName: "Snakemake", color: "5", percentage: 75 },
-  { title: "WorkflowManagement", skillName: "NextFlow", color: "5", percentage: 75 },
-  { title: "versionControl", skillName: "git", color: "2", percentage: 80 },
-  { title: "Languages", skillName: "Bash", color: "1", percentage: 70 },
-];
-
 export const publications = [
+  {
+    title:
+      "The MicrobeAtlas database: Global trends and insights into Earth's microbial ecosystems",
+    authorsShort:
+      "J. Rodrigues*, J. Tackmann*, L. Malfertheiner, D. Patsch, E. Perez, N. Näpflin, et al.",
+    authorsFull:
+      "J. Rodrigues*, J. Tackmann*, L. Malfertheiner, D. Patsch, E. Perez, N. Näpflin, et al.",
+    journalShort: "Cell",
+    journalFull: "Cell",
+    year: 2026,
+    doi: "https://doi.org/10.1016/j.cell.2026.01.021",
+    image: "images/mapdb_paper_2.webp",
+    tags: [
+      "microbial ecology",
+      "global microbiome structure",
+      "biogeography",
+      "SSU rRNA marker gene",
+    ],
+  },
+  {
+    title:
+      "Enhanced semantic classification of microbiome sample origins using Large Language Models (LLMs)",
+    authorsShort: "D. Gaio, J. Tackmann, E. Perez, N. Näpflin, et al.",
+    authorsFull: "D. Gaio, J. Tackmann, E. Perez, N. Näpflin, et al.",
+    journalShort: "GigaScience",
+    journalFull: "GigaScience",
+    year: 2026,
+    doi: "https://doi.org/10.1093/gigascience/giag015",
+    image: "images/metadata_paper.webp",
+    tags: ["text mining", "large language models", "metadata parsing"],
+  },
   {
     title:
       "Gene-level analysis of core carbohydrate metabolism across the Enterobacteriaceae pan-genome",
@@ -97,37 +120,6 @@ export const publications = [
   },
   {
     title:
-      "The MicrobeAtlas database: Global trends and insights into Earth's microbial ecosystems",
-    authorsShort:
-      "J. Rodrigues*, J. Tackmann*, L. Malfertheiner, D. Patsch, E. Perez, N. Näpflin, et al.",
-    authorsFull:
-      "J. Rodrigues*, J. Tackmann*, L. Malfertheiner, D. Patsch, E. Perez, N. Näpflin, et al.",
-    journalShort: "Cell",
-    journalFull: "Cell",
-    year: 2026,
-    doi: "https://doi.org/10.1016/j.cell.2026.01.021",
-    image: "images/mapdb_paper_2.webp",
-    tags: [
-      "microbial ecology",
-      "global microbiome structure",
-      "biogeography",
-      "SSU rRNA marker gene",
-    ],
-  },
-  {
-    title:
-      "Enhanced semantic classification of microbiome sample origins using Large Language Models (LLMs)",
-    authorsShort: "D. Gaio, J. Tackmann, E. Perez, N. Näpflin, et al.",
-    authorsFull: "D. Gaio, J. Tackmann, E. Perez, N. Näpflin, et al.",
-    journalShort: "GigaScience",
-    journalFull: "GigaScience",
-    year: 2026,
-    doi: "https://doi.org/10.1093/gigascience/giag015",
-    image: "images/metadata_paper.webp",
-    tags: ["text mining", "large language models", "metadata parsing"],
-  },
-  {
-    title:
       "Non-canonical start codons confer context-dependent advantages in carbohydrate utilization for commensal E. coli in the murine gut",
     authorsShort: "Y. Cherrak, M. Salazar, N. Näpflin, et al.",
     authorsFull: "Yassine Cherrak, Miguel A. Salazar, Nicolas Näpflin, et al.",
@@ -164,9 +156,9 @@ export const workExperience = [
     subtitle: "Institute of Microbiology, ETH Zürich",
     duration: "2026 - present",
     details: [
-      "Analyse, integrate and visualise multi-omics data across collaborative microbiome research projects",
+      "Analyze, integrate, and visualize multi-omics data across collaborative microbiome research projects",
       "Develop and maintain reproducible bioinformatics workflows and support research data management",
-      "Advise and train researchers in bioinformatics, study design and data interpretation",
+      "Advise and train researchers in bioinformatics, study design, and data interpretation",
     ],
     tags: [
       "Microbiome research",
@@ -234,17 +226,17 @@ export const otherProjects = [
     title: "Marroni map of Zürich",
     duration: "2024",
     subtitle:
-      "Map showing all public chestnut (swiss-german: Marroni) trees in Zürich",
+      "Map showing all public chestnut (Swiss German: Marroni) trees in Zürich",
     details: [],
     links: [{ label: "Visit map", url: "https://marronizueri.ch/" }],
     tags: [],
     icon: "tree",
   },
   {
-    title: "Molecular Biology/ Computational Biology Wikipedia competition",
+    title: "Molecular Biology / Computational Biology Wikipedia competition",
     duration: "since 2024",
     subtitle:
-      "Co-chairing ISCB's Molecular Biology/ Computational Biology Wikipedia competition aiming to improve Wikipedia's coverage of any topic relating to ISCB's Bioinformatics Core Competencies.",
+      "Co-chairing ISCB's Molecular Biology / Computational Biology Wikipedia competition aiming to improve Wikipedia's coverage of any topic relating to ISCB's Bioinformatics Core Competencies.",
     details: [],
     links: [
       {
