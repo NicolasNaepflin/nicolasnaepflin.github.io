@@ -22,11 +22,11 @@ export const socialLinks = [
     locations: ["sidebar", "contact", "footer"],
   },
   {
-    id: "uzh",
-    label: "UZH Profile",
-    footerLabel: "UZH Profile",
-    url: "https://www.mls.uzh.ch/en/research/von-mering/groupmembers.html",
-    icon: "images/uzh-logo.png",
+    id: "eth",
+    label: "ETH Zürich (Sunagawa Lab)",
+    footerLabel: "ETH Zürich (Sunagawa Lab)",
+    url: "https://micro.biol.ethz.ch/research/sunagawa.html",
+    icon: "images/eth-logo.png",
     locations: ["contact"],
   },
   {

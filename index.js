@@ -67,6 +67,7 @@ function createExternalLink(href, content, extraAttrs = {}) {
 function renderBio(items, containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
+  container.replaceChildren();
   for (const paragraph of items) {
     container.append(el("p", {}, paragraph));
   }
