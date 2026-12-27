@@ -1,403 +1,367 @@
 import {
   bio,
-  skills,
-  projects,
-  education,
+  socialLinks,
+  publications,
   workExperience,
-  experience,
-  footer,
-} from "./data.js?v=20260923-1";
+  education,
+  otherProjects,
+} from "./data.js";
 
-import { URLs } from './user-data/urls.js';
-
-const { panProject, monosacchProjects, lclrProjects, microbeatlasProject, metadataProject, startcodonProject, proteomicsProject } =
-  projects;
-const { medium, gitConnected } = URLs;
+const NAME_PATTERN = /(Nicolas Näpflin|N\. Näpflin)/g;
 
 /**
- * Fetches blogs from Medium profile.
- *
- * @function
- * @async
- *
- * @throws {Error} If there is any error in fetching the blogs from Medium profile.
- *
- * @returns {void}
+ * Creates a DOM element with optional attributes and children.
  */
-
-async function fetchBlogsFromMedium(url) {
-  try {
-    const response = await fetch(url);
-    const { items } = await response.json();
-    populateBlogs(items, "blogs");
-  } catch (error) {
-    throw new Error(
-      `Error in fetching the blogs from Medium profile: ${error}`
-    );
-  }
-}
-
-
-async function fetchGitConnectedData(url) {
-  try {
-    const response = await fetch(url);
-    console.log(response);
-    const { basics } = await response.json();
-    // populateBlogs(items, "blogs");
-    mapBasicResponse(basics);
-  } catch (error) {
-    throw new Error(
-      `Error in fetching the blogs from git connected: ${error}`
-    );
-  }
-}
-
-function mapBasicResponse(basics) {
-  const {
-    name,
-    label,
-    image,
-    email,
-    phone,
-    url,
-    summary,
-    profiles,
-    headline,
-    blog,
-    yearsOfExperience,
-    username,
-    locationAsString,
-    region,
-    karma,
-    id,
-    followers,
-    following,
-    picture,
-    website
-} = basics;
-
-// added title of page
-  window.parent.document.title = name;
-}
-
-/**
- * Populates bio to the HTML page.
- *
- * @function
- *
- * @param {Array} items - An array of objects that contain bio information.
- * @param {string} id - The id of the HTML element to which bio will be appended.
- *
- * @returns {void}
- */
-
-function populateBio(items, id) {
-  const bioTag = document.getElementById(id);
-  items.forEach((bioItem) => {
-    const p = getElement("p", null);
-    p.innerHTML = bioItem;
-    bioTag.append(p);
-  });
-}
-
-/**
- * Populates skills to the HTML page.
- *
- * @function
- *
- * @param {Array} items - An array of objects that contain skill information.
- * @param {string} id - The id of the HTML element to which skills will be appended.
- *
- * @returns {void}
- */
-
-function populateSkills(items, id) {
-  const skillsTag = document.getElementById(id);
-  items.forEach(({ skillName, color, percentage }) => {
-    const h3 = getElement("h3", null);
-    h3.innerHTML = skillName;
-
-    const divProgress = getElement("div", "progress");
-    const divProgressBar = getElement("div", `progress-bar color-${color}`);
-    divProgressBar.style = `width: ${percentage}%`;
-    divProgress.append(divProgressBar);
-
-    const divProgressWrap = getElement("div", "progress-wrap");
-    divProgressWrap.append(h3, divProgress);
-
-    const divAnimateBox = getElement("div", "col-md-6 animate-box");
-    divAnimateBox.append(divProgressWrap);
-
-    skillsTag.append(divAnimateBox);
-  });
-}
-
-/**
- * Populates projects to the HTML page.
- *
- * @function
- *
- * @param {Array} items - An array of objects that contain project information.
- * @param {string} id - The id of the HTML element to which projects will be appended.
- *
- * @returns {void}
- */
-
-function populateProjects(items, id) {
-  let projectdesign = document.getElementById(id);
-  projectdesign.innerHTML = ""; // clear previous content
-
-  for (let i = 0; i < items.length; i++) {
-    const li = document.createElement("li");
-
-    const projectContent = document.createElement("div");
-    projectContent.className = "project-content";
-
-    const img = document.createElement("img");
-    img.src = items[i].image;
-    img.alt = items[i].projectName;
-    img.style.maxWidth = "350px";
-    img.style.maxHeight = "200px";
-    img.style.objectFit = "contain";
-
-    const textDiv = document.createElement("div");
-    textDiv.className = "project-text";
-
-    const p = document.createElement("p");
-    p.innerHTML = items[i].summary;
-
-    const link = document.createElement("a");
-    link.href = items[i].preview;
-    link.target = "_blank";
-    link.innerText = "Read more";
-
-    // Optional: add tags
-    const tagDiv = document.createElement("div");
-    for (let k = 0; k < items[i].techStack.length; k++) {
-      const span = document.createElement("span");
-      span.className = "badge badge-secondary";
-      span.innerText = items[i].techStack[k];
-      tagDiv.appendChild(span);
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value == null || value === false) continue;
+    if (key === "className") {
+      node.className = value;
+    } else if (value === true) {
+      node.setAttribute(key, "");
+    } else {
+      node.setAttribute(key, String(value));
     }
+  }
+  for (const child of children) {
+    if (child == null || child === false) continue;
+    node.append(child);
+  }
+  return node;
+}
 
-    textDiv.appendChild(p);
-    textDiv.appendChild(link);
-    textDiv.appendChild(tagDiv);
-
-    projectContent.appendChild(img);
-    projectContent.appendChild(textDiv);
-
-    li.appendChild(projectContent);
-    projectdesign.appendChild(li);
-
-    if (i !== items.length - 1) {
-      const hr = document.createElement("hr");
-      projectdesign.appendChild(hr);
+/**
+ * Appends text to parent, wrapping occurrences of Nicolas Näpflin in highlightTag.
+ */
+function appendHighlightedName(parent, text, highlightTag) {
+  const parts = text.split(NAME_PATTERN);
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (!part) continue;
+    if (i % 2 === 1) {
+      parent.append(el(highlightTag, {}, part));
+    } else {
+      parent.append(document.createTextNode(part));
     }
   }
 }
 
 /**
- * Creates and populates a list of blog posts with specified properties
- *
- * @function
- *
- * @param {Array} items - An array of objects, each representing a blog post
- * @param {string} id - The ID of the parent element where the list of posts will be appended
- *
- * @returns {undefined}
+ * Creates an external anchor that always opens safely in a new tab.
  */
+function createExternalLink(href, content, extraAttrs = {}) {
+  const children = Array.isArray(content) ? content : [content];
+  return el(
+    "a",
+    {
+      href,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      ...extraAttrs,
+    },
+    ...children
+  );
+}
 
-/**
- * Populate the HTML timeline with items.
- * @param {Array} items - An array of objects that represent the timeline items.
- * @param {string} id - The id of the main container element in the HTML.
- * @property {string} items[].subtitle - The subtitle of the timeline item.
- * @property {string} items[].duration - The duration of the timeline item.
- * @property {string} items[].title - The title of the timeline item.
- * @property {Array} items[].details - An array of details for the timeline item.
- * @property {Array} items[].tags - An array of tags for the timeline item.
- * @property {string} items[].icon - The name of the font awesome icon to use.
- */
-function populateExp_Edu(items, id) {
-  let mainContainer = document.getElementById(id);
+function renderBio(items, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  for (const paragraph of items) {
+    container.append(el("p", {}, paragraph));
+  }
+}
 
-  for (let i = 0; i < items.length; i++) {
-    let spanTimelineSublabel = document.createElement("span");
-    spanTimelineSublabel.className = "timeline-sublabel";
-    spanTimelineSublabel.innerHTML = items[i].subtitle;
+function renderTags(tags) {
+  if (!tags || tags.length === 0) return null;
+  const wrap = el("div", { className: "tag-list" });
+  for (const tag of tags) {
+    wrap.append(el("span", { className: "badge" }, tag));
+  }
+  return wrap;
+}
 
-    let spanh2 = document.createElement("span");
-    spanh2.innerHTML = items[i].duration;
+function renderPublications(items, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
 
-    let h2TimelineLabel = document.createElement("h2");
-    h2TimelineLabel.innerHTML = items[i].title;
-    h2TimelineLabel.append(spanh2);
+  const detailsElements = [];
 
-    let divTimelineLabel = document.createElement("div");
-    divTimelineLabel.className = "timeline-label";
-    divTimelineLabel.append(h2TimelineLabel);
-    divTimelineLabel.append(spanTimelineSublabel);
+  for (const pub of items) {
+    const metaShort = el("div", { className: "pub-meta" });
+    appendHighlightedName(metaShort, pub.authorsShort, "strong");
+    metaShort.append(
+      document.createTextNode(", "),
+      el("em", {}, pub.journalShort),
+      document.createTextNode(` (${pub.year})`)
+    );
 
-    for (let j = 0; j < items[i].details.length; j++) {
-      let pTimelineText = document.createElement("p");
-      pTimelineText.className = "timeline-text";
-    
-      // Check if the detail is a URL
-      const detail = items[i].details[j];
-      if (detail.startsWith("http://") || detail.startsWith("https://")) {
-        let link = document.createElement("a");
-        link.href = detail;
-        link.target = "_blank"; // Open in a new tab
-        link.rel = "noopener noreferrer"; // For security
-        link.textContent = detail; // Text of the link
-        pTimelineText.appendChild(link);
-      } else {
-        if (!detail.startsWith("<")) {
-          pTimelineText.innerHTML = "&blacksquare; " + detail;
+    const summary = el(
+      "summary",
+      { className: "pub-summary" },
+      el(
+        "div",
+        { className: "pub-summary-text" },
+        el("p", { className: "pub-title" }, pub.title),
+        metaShort
+      ),
+      el("i", {
+        className: "fa-solid fa-chevron-down pub-chevron",
+        "aria-hidden": "true",
+      })
+    );
+
+    const fullCitation = el("p", { className: "pub-citation" });
+    appendHighlightedName(fullCitation, pub.authorsFull, "u");
+    fullCitation.append(
+      document.createTextNode(" "),
+      el("em", {}, pub.journalFull),
+      document.createTextNode(` (${pub.year})`)
+    );
+
+    const body = el(
+      "div",
+      { className: "pub-body" },
+      el("img", {
+        src: pub.image,
+        alt: `Graphical abstract for ${pub.title}`,
+        className: "pub-image",
+        loading: "lazy",
+        decoding: "async",
+      }),
+      el(
+        "div",
+        { className: "pub-details" },
+        fullCitation,
+        createExternalLink(pub.doi, "Read more", { className: "pub-link" }),
+        renderTags(pub.tags)
+      )
+    );
+
+    const details = el("details", { className: "pub-item" }, summary, body);
+    detailsElements.push(details);
+    container.append(details);
+  }
+
+  for (const current of detailsElements) {
+    current.addEventListener("toggle", () => {
+      if (!current.open) return;
+      for (const other of detailsElements) {
+        if (other !== current && other.open) {
+          other.open = false;
         }
-        else {
-          pTimelineText.innerHTML = detail; // Treat as regular text
-        }
-        
       }
-    
-      divTimelineLabel.append(pTimelineText);
-    }
-
-    let divTags = document.createElement("div");
-    for (let j = 0; j < items[i].tags.length; j++) {
-      let spanTags = document.createElement("span");
-      spanTags.className = "badge badge-secondary";
-      spanTags.innerHTML = items[i].tags[j];
-      divTags.append(spanTags);
-    }
-    divTimelineLabel.append(divTags);
-
-    let iFa = document.createElement("i");
-    iFa.className = "fa fa-" + items[i].icon;
-
-    let divTimelineIcon = document.createElement("div");
-    divTimelineIcon.className = "timeline-icon color-2";
-    divTimelineIcon.append(iFa);
-
-    let divTimelineEntryInner = document.createElement("div");
-    divTimelineEntryInner.className = "timeline-entry-inner";
-    divTimelineEntryInner.append(divTimelineIcon);
-    divTimelineEntryInner.append(divTimelineLabel);
-
-    let article = document.createElement("article");
-    // Keep generated content visible even if scroll animations do not initialize.
-    article.className = "timeline-entry";
-    article.append(divTimelineEntryInner);
-
-    mainContainer.append(article);
+    });
   }
-
-  let divTimelineIcon = document.createElement("div");
-  divTimelineIcon.className = "timeline-icon color-2";
-
-  let divTimelineEntryInner = document.createElement("div");
-  divTimelineEntryInner.className = "timeline-entry-inner";
-  divTimelineEntryInner.append(divTimelineIcon);
-
-  let article = document.createElement("article");
-  article.className = "timeline-entry begin";
-  article.append(divTimelineEntryInner);
-
-  mainContainer.append(article);
 }
 
-/**
- * Populate links in the specified footer section with provided data.
- *
- * @param {Array} items - Array of objects containing data for links
- * @param {String} id - Id of the footer section in which the links will be populated
- *
- * @return {undefined}
- */
-function populateLinks(items, id) {
-  let footer = document.getElementById(id);
+function renderTimeline(items, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
 
-  items.forEach(function (item) {
-    if (item.label !== "copyright-text") {
-      let span = document.createElement("span");
-      span.className = "col";
+  for (const item of items) {
+    const labelChildren = [
+      el(
+        "h3",
+        { className: "timeline-title" },
+        item.title,
+        " ",
+        el("span", { className: "timeline-duration" }, item.duration)
+      ),
+      el("p", { className: "timeline-sublabel" }, item.subtitle),
+    ];
 
-      let p = document.createElement("p");
-      p.className = "col-title";
-      p.innerHTML = item.label;
-      span.append(p);
-
-      let nav = document.createElement("nav");
-      nav.className = "col-list";
-
-      let ul = document.createElement("ul");
-      item.data.forEach(function (data) {
-        let li = document.createElement("li");
-        let a = document.createElement("a");
-        if (data.link) {
-          a.href = data.link;
-          a.target = "_blank";
-        }
-        if (data.func) {
-          a.setAttribute("onclick", data.func);
-        }
-        a.innerHTML = data.text;
-
-        li.append(a);
-        ul.append(li);
-      });
-      nav.append(ul);
-      span.append(nav);
-      footer.append(span);
+    if (item.details && item.details.length > 0) {
+      const list = el("ul", { className: "timeline-details" });
+      for (const detail of item.details) {
+        list.append(el("li", {}, detail));
+      }
+      labelChildren.push(list);
     }
 
-    if (item.label === "copyright-text") {
-      let div = document.createElement("div");
-      div.className = "copyright-text no-print";
-      item.data.forEach(function (copyright) {
-        let p = document.createElement("p");
-        p.innerHTML = copyright;
-        div.append(p);
-      });
-      footer.append(div);
+    if (item.links && item.links.length > 0) {
+      const linksWrap = el("div", { className: "timeline-links" });
+      for (const link of item.links) {
+        linksWrap.append(
+          createExternalLink(link.url, link.label, { className: "timeline-link" })
+        );
+      }
+      labelChildren.push(linksWrap);
+    }
+
+    const tags = renderTags(item.tags);
+    if (tags) labelChildren.push(tags);
+
+    const entry = el(
+      "article",
+      { className: "timeline-entry" },
+      el(
+        "div",
+        { className: "timeline-entry-inner" },
+        el(
+          "div",
+          { className: "timeline-icon" },
+          el("i", {
+            className: `fa-solid fa-${item.icon}`,
+            "aria-hidden": "true",
+          })
+        ),
+        el("div", { className: "timeline-label" }, ...labelChildren)
+      )
+    );
+
+    container.append(entry);
+  }
+
+  container.append(
+    el(
+      "div",
+      { className: "timeline-entry timeline-entry-end", "aria-hidden": "true" },
+      el(
+        "div",
+        { className: "timeline-entry-inner" },
+        el("div", { className: "timeline-icon" })
+      )
+    )
+  );
+}
+
+function renderSocialIcons(items, location, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  for (const item of items) {
+    if (!item.locations.includes(location)) continue;
+    const img = el("img", {
+      src: item.icon,
+      alt: item.label,
+      width: 25,
+      height: 25,
+    });
+    container.append(
+      createExternalLink(item.url, img, {
+        className: "social-link",
+        "aria-label": item.label,
+        title: item.label,
+      })
+    );
+  }
+}
+
+function renderFooterLinks(items, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const list = el("ul", { className: "footer-link-list" });
+  for (const item of items) {
+    if (!item.locations.includes("footer")) continue;
+    list.append(
+      el("li", {}, createExternalLink(item.url, item.footerLabel))
+    );
+  }
+
+  container.append(
+    el("p", { className: "footer-title" }, "Links"),
+    el("nav", { "aria-label": "External links" }, list)
+  );
+}
+
+function initMobileMenu() {
+  const toggle = document.querySelector(".nav-toggle");
+  const sidebar = document.getElementById("sidebar");
+  if (!toggle || !sidebar) return;
+
+  const setOpen = (isOpen) => {
+    document.body.classList.toggle("nav-open", isOpen);
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  };
+
+  toggle.addEventListener("click", () => {
+    setOpen(!document.body.classList.contains("nav-open"));
+  });
+
+  sidebar.querySelectorAll(".main-nav a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (document.body.classList.contains("nav-open")) {
+        setOpen(false);
+      }
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!document.body.classList.contains("nav-open")) return;
+    if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+      setOpen(false);
+      toggle.focus();
     }
   });
 }
 
-/**
- * Creates a new element with specified tag name and class name.
- *
- * @param {string} tagName - The tag name of the element.
- * @param {string} className - The class name of the element.
- *
- * @return {HTMLElement} The newly created element.
- */
-function getElement(tagName, className) {
-  let item = document.createElement(tagName);
-  item.className = className;
-  return item;
+function initScrollSpy() {
+  const sections = Array.from(document.querySelectorAll("main section[id]"));
+  const navLinks = Array.from(document.querySelectorAll(".main-nav a[href^='#']"));
+  if (sections.length === 0 || navLinks.length === 0) return;
+
+  const setActive = (sectionId) => {
+    for (const link of navLinks) {
+      const isMatch = link.getAttribute("href") === `#${sectionId}`;
+      link.parentElement.classList.toggle("active", isMatch);
+      if (isMatch) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+  };
+
+  setActive(sections[0].id);
+
+  const visibleSections = new Map();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        visibleSections.set(entry.target.id, entry.intersectionRatio);
+      }
+
+      let activeId = null;
+      let maxRatio = 0;
+      for (const section of sections) {
+        const ratio = visibleSections.get(section.id) || 0;
+        if (ratio > maxRatio) {
+          maxRatio = ratio;
+          activeId = section.id;
+        }
+      }
+
+      if (activeId) {
+        setActive(activeId);
+      }
+    },
+    {
+      rootMargin: "-15% 0px -55% 0px",
+      threshold: [0, 0.25, 0.5, 0.75, 1],
+    }
+  );
+
+  for (const section of sections) {
+    observer.observe(section);
+  }
 }
 
+renderBio(bio, "bio");
+renderPublications(publications, "publications-list");
+renderTimeline(workExperience, "work-experience-list");
+renderTimeline(education, "education-list");
+renderTimeline(otherProjects, "other-projects-list");
+renderSocialIcons(socialLinks, "sidebar", "sidebar-social");
+renderSocialIcons(socialLinks, "contact", "contact-social");
+renderFooterLinks(socialLinks, "footer-links");
 
-populateBio(bio, "bio");
-
-populateSkills(skills, "skills");
-
-fetchBlogsFromMedium(medium);
-fetchGitConnectedData(gitConnected);
-
-populateProjects(panProject, "pan-projects");
-populateProjects(monosacchProjects, "monosacch-projects");
-populateProjects(lclrProjects, "lclr-projects");
-populateProjects(microbeatlasProject, "mapdb-projects");
-populateProjects(metadataProject, "metadata-project");
-populateProjects(startcodonProject, "startcodon-projects");
-populateProjects(proteomicsProject, "proteomics-projects");
-
-populateExp_Edu(experience, "experience");
-populateExp_Edu(education, "education");
-populateExp_Edu(workExperience, "work-experience");
-
-populateLinks(footer, "footer");
+initMobileMenu();
+initScrollSpy();
